@@ -1,0 +1,2814 @@
+==============================================================
+Guild: Code4rena
+Channel: ARCHIVE-Q1-2024 / renft-jan8
+==============================================================
+
+[01/04/2024 14:53] knownfactc4_29311 (pinned)
+👋 Hello and welcome to the audit channel for the $83,600 in USDC **reNFT** audit!
+
+📆 Audit opens 01/08/2024 20:00 (20:00 UTC) and runs through 01/18/2024 20:00 (20:00 UTC) (10 days).
+
+Please give a warm welcome to the reNFT team, particularly @Alec1017 and @nazariyv, who will be available for questions either here in the channel or via DM in the EST timezone.
+
+We'll be posting relevant links, documentation, etc. here, so if you intend to participate in this audit, consider enabling notifications for this channel. 🐺 ⏰
+
+Audit Page: https://code4rena.com/audits/2024-01-renft
+
+{Reactions}
+🙏 (7) chefskiss (4) 🔥 (7) 
+
+[01/04/2024 14:53] knownfactc4_29311
+Pinned a message.
+
+
+[01/04/2024 14:54] nazariyv
+🤝 🫡 🚀
+
+{Reactions}
+👋 (17) hi5 (4) 
+
+[01/08/2024 14:16] alec1017 (pinned)
+Hey everyone, received a few questions that i thought would be helpful to share here
+
+
+[01/08/2024 14:16] alec1017 (pinned)
+**Q**
+> what's the reasoning behind forking seaport and how does that fit into the system?
+﻿
+**A**
+This fork of seaport was purely about providing more data in the `zoneParameters` struct during the call of `validateOrder()` to a zone contract.  
+﻿
+One of the main issues we had with seaport was its inability to tell us about who owns what tokens immediately after a seaport order is fulfilled, within the call to a zone contract via `validateOrder()`.
+﻿
+This was important for us because we needed to ensure that ERC20 payments ended up in our escrow contract, and ERC721/ERC1155 tokens ended up in the renter's rental safe. 
+﻿
+Seaport **does** know this information, but their implementation of zones does not pass this data to the zone contract (the Create Policy in our case).
+﻿
+So to get around this, the fork modifies the `ZoneParameters` struct from Seaport to add an additional field to track all the instances where a seaport transfer occurs during the fulfillment of an order or orders:
+﻿
+```
+struct ZoneParameters {
+    bytes32 orderHash;
+    address fulfiller;
+    address offerer;
+    SpentItem[] offer;
+    ReceivedItem[] consideration;
+    ReceivedItem[] totalExecutions; // new field
+    bytes extraData;
+    bytes32[] orderHashes;
+    uint256 startTime;
+    uint256 endTime;
+    bytes32 zoneHash;
+}
+```
+﻿
+The `totalExecutions` array is checked by the Create Policy to ensure that tokens of the expected types have the `recipient` marked as a valid address. Again, this would be the escrow contract for ERC20 tokens and the renter's rental safe address for ERC721/ERC1155 tokens.
+
+{Reactions}
+🙏 (8) 
+
+[01/08/2024 14:17] alec1017 (pinned)
+**Q**
+> Will the seaport fork be included in the audit?
+﻿
+**A**
+The seaport fork is not in scope for this audit
+
+{Reactions}
+🤝 (8) 
+
+[01/08/2024 14:41] kartoonjoy
+Pinned a message.
+
+
+[01/08/2024 14:42] kartoonjoy
+Pinned a message.
+
+
+[01/08/2024 14:42] kartoonjoy
+Pinned a message.
+
+
+[01/08/2024 20:02] C4 (pinned)
+**Automated Findings / Publicly Known Issues**
+
+Reminder: all [Automated Findings / Publicly Known Issues](https://github.com/code-423n4/2024-01-renft#renft-audit-details) are out of scope and ineligible for awards.
+
+{Embed}
+https://github.com/code-423n4/2024-01-renft
+GitHub - code-423n4/2024-01-renft
+Contribute to code-423n4/2024-01-renft development by creating an account on GitHub.
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/0c2814ff-33b7-4f34-9f4b-404078dce263-284BA
+
+
+[01/08/2024 20:03] kartoonjoy
+Pinned a message.
+
+
+[01/08/2024 20:06] nazariyv
+Hi wardens, pleasure to meet you all!
+
+Me and @Alec1017 are reps from reNFT.
+
+We are here to assist you with the audit. You can direct code specific questions to us. Good luck! 🫡
+
+{Reactions}
+ambire_favicon (10) 👍 (6) 
+
+[01/08/2024 20:19] nazariyv (pinned)
+**Q:** I noticed that in the announcement of the contest it's saying "knowledge of seaport and gnosis safe contracts is useful".
+
+**A:** While knowledge of seaport isn't exactly required, some surface level knowledge of gnosis safe would be very useful! Especially what pertains to modules.
+
+{Reactions}
+👌 (2) 
+
+[01/08/2024 20:19] kartoonjoy
+Pinned a message.
+
+
+[01/08/2024 20:20] nazariyv (pinned)
+**Q:** can you please send me a list of the past audit reports?
+
+**A:** there were no previous audits. This is the first one.
+
+{Reactions}
+👍🏻 
+
+[01/08/2024 20:29] tx.origin
+good luck guys
+
+
+[01/08/2024 20:45] itsmetechjay
+Pinned a message.
+
+
+[01/08/2024 22:59] 0xfave
+facing this error when trying to run test
+
+```bash
+Error: 
+failed to resolve file: "/home/fave/2024-01-renft/smart-contracts/lib/seaport-sol/lib/ds-test/src/test.sol": No such file or directory (os error 2); check configured remappings.
+    --> "/home/fave/2024-01-renft/smart-contracts/lib/forge-std/src/Test.sol"
+        "ds-test/test.sol"
+```
+
+
+[01/08/2024 23:03] 0xfave
+@Alec1017
+
+
+[01/08/2024 23:15] 0xfave
+@nazariyv
+
+
+[01/09/2024 00:56] baice8614
+You can redirect the dependecies
+`ds-test/=lib/forge-std/lib/ds-test/src/`
+
+
+[01/09/2024 00:58] baice8614
+`forge remappings` , create `remappings.txt` file , and modfy `ds-test` field
+
+
+[01/09/2024 01:55] alec1017
+If anyone is running into incompatibility issues with dependencies, you can manually align your dependencies to the proper commit hashes with the following commands:
+
+```
+forge install Vectorized/Solady@2ba1cc1
+forge install foundry-rs/forge-std@f73c73d
+forge install OpenZeppelin/openzeppelin-contracts@6e21422
+forge install safe-global/safe-contracts@47a3620
+forge install re-nft/seaport-core@3bccb8e
+forge install ProjectOpenSea/seaport-sol@75c1f3e
+forge install ProjectOpenSea/seaport-types@25bae8d
+```
+
+
+[01/09/2024 02:50] pm_0202
+@nazariyv @Alec1017  Can you please clarify what the PAY order is, and why the ERC20 payment goes to renter in this case?
+
+
+[01/09/2024 02:55] alec1017
+You can see the definition of order types in this doc
+
+https://github.com/code-423n4/2024-01-renft/blob/main/docs/creating-a-rental.md#constructing-the-zone-hash
+
+{Reactions}
+👍 
+
+[01/09/2024 06:51] senyab
+@nazariyv 
+
+```
+forge install
+Updating dependencies in /Users/home/Desktop/reNFT_audit/2024-01-renft/lib
+error: pathspec '/Users/h/Desktop/reNFT_audit/2024-01-renft/lib' did not match any file(s) known to git
+Error: 
+git submodule exited with code 1
+```
+
+
+[01/09/2024 06:56] 0xshaheen
+`forge build` worked for me like charm and aslo make sure the `--recurse` tag while cloning the repo
+
+
+[01/09/2024 06:58] 0xshaheen
+in the smart-contracts folder, where foundry.toml is located
+
+{Reactions}
+🤝 (2) 
+
+[01/09/2024 07:38] trachev
+Can somebody who managed to run the tests send their remappings file?
+
+
+[01/09/2024 08:40] 0xtendency
+```
+@ds-test/=lib/forge-std/lib/ds-test/src/
+@forge-std/=lib/forge-std/src/
+@openzeppelin-contracts/=lib/openzeppelin-contracts/contracts/
+@safe-contracts/=lib/safe-contracts/contracts/
+@src/=src/
+@test/=test/
+@merkle-generator/=lib/merkle-proof-generator/src/
+@scripts/=scripts/
+@seaport-types/=lib/seaport-types/src/
+@seaport-core/=lib/seaport-core/src/
+seaport-types/=lib/seaport-types/
+seaport-core/=lib/seaport-core/
+@solady/=lib/Solady/src/
+@seaport-sol/=lib/seaport-sol/src/
+@rari-capital/solmate/=lib/seaport-sol/lib/seaport/lib/solmate/
+Solady/=lib/Solady/
+ds-test/=lib/Solady/lib/ds-test/src/
+erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/
+forge-std/=lib/forge-std/src/
+murky/=lib/seaport-sol/lib/murky/src/
+openzeppelin-contracts/=lib/openzeppelin-contracts/
+openzeppelin/=lib/openzeppelin-contracts/contracts/
+safe-contracts/=lib/safe-contracts/
+seaport-sol/=lib/seaport-sol/src/
+seaport/=lib/seaport-sol/lib/seaport/contracts/
+solady/=lib/seaport-sol/lib/solady/
+solarray/=lib/seaport-sol/lib/solarray/src/
+solmate/=lib/seaport-sol/lib/seaport/lib/solmate/src/
+```
+
+{Reactions}
+🙌 
+
+[01/09/2024 08:42] 0xtendency
+what error are you getting?
+ensure you are in `/2024-01-renft/smart-contracts`, when you run `forge build` or `forge test`
+
+{Reactions}
+👍 
+
+[01/09/2024 08:43] 0xtendency
+Also, you might have to add `--no-commit` when you run this
+
+{Reactions}
+👍 
+
+[01/09/2024 08:48] trachev
+Thanks a lot! Finally got it running
+
+{Reactions}
+🙏 
+
+[01/09/2024 09:35] nayan1790
+hey I'm also getting this error:
+```failed to resolve file: "/mnt/c/pr0/2024-01-renft/smart-contracts/lib/seaport-core/src/Seaport.sol": No such file or directory (os error 2); check configured remappings.
+    --> "/mnt/c/pr0/2024-01-renft/smart-contracts/scripts/base/BaseDeploy.sol"
+        "@seaport-core/Seaport.sol"```
+do you have any idea how to solve this error?
+
+
+[01/09/2024 10:26] 0xfave
+Did you clone it using recursive?
+
+
+[01/09/2024 11:03] trachev
+Use the remappings file sent above
+
+{Reactions}
+👍 
+
+[01/09/2024 11:28] nayan1790
+Okay got it some files isn't cloning properly that's why the error occurred.
+Thanks
+
+
+[01/09/2024 13:12] souilos
+Hi guys,
+
+Am I missing something, I see 12 files in the scope however there is a difference between the nSLOC given from the Solidity Metrics and what's written in the README.md.
+
+Have a good day 🙂
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/Capture_decran_2024-01-09_a_10.09.53-04239.png
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/Capture_decran_2024-01-09_a_10.05.45-38F99.png
+
+
+[01/09/2024 13:27] nazariyv
+Hi. The original value we had in repo was actually what you have in solidity metrics. However, one of the C4 scouts reviewing our audit repo changed it to what you see on the right. I don’t know the reasoning behind it, but don’t worry about it.
+
+{Reactions}
+👍🏻 (2) 
+
+[01/09/2024 14:50] nazariyv
+Q: Hey,  is this https://docs.safe.global/safe-smart-account/safe-smart-account the gnosis safe protocol that is used in the projects?
+
+A: Yes
+
+
+[01/09/2024 15:15] alec1017
+Hey everyone, we've received a few questions about how to initiate a rental through the protocol. You can check out these docs for an overview of how a rental is initiated:
+
+creating a rental: https://github.com/code-423n4/2024-01-renft/blob/75e7b44af9482b760aa4da59bc776929d1e022b0/docs/creating-a-rental.md
+
+fulfilling a rental: https://github.com/code-423n4/2024-01-renft/blob/75e7b44af9482b760aa4da59bc776929d1e022b0/docs/fulfilling-a-rental.md
+
+stopping a rental: https://github.com/code-423n4/2024-01-renft/blob/75e7b44af9482b760aa4da59bc776929d1e022b0/docs/stopping-a-rental.md
+
+{Reactions}
+❤️ (4) 
+
+[01/09/2024 15:36] nazariyv
+
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/image-29F83.png
+
+
+[01/09/2024 15:47] nazariyv
+I invite everyone who asks general questions about the protocol / needs clarifications about anything to ask questions here rather than in DMs. We will be able to help you faster that way. If you have questions to ask which are specific to a potential vulnerability you have found, feel free to create private threads within this channel.
+
+
+[01/09/2024 15:47] souilos
+Started a thread.
+
+
+[01/09/2024 16:39] Message Wolf#0225 (pinned)
+**Automated Findings / Publicly Known Issues**
+
+Automated findings output for the audit can be found [here](https://github.com/code-423n4/2024-01-renft/blob/main/bot-report.md).
+
+*Note for C4 wardens: Anything included in the automated findings output is considered a publicly known issue and is ineligible for awards.*
+
+
+[01/09/2024 16:54] 0xauditism
+what is the fee the protocol plans to adopt ?
+
+
+[01/09/2024 16:54] 0xauditism
+```
+    function _calculateFee(uint256 amount) internal view returns (uint256) {
+        // Uses 10,000 as a denominator for the fee.
+        return (amount * fee) / 10_000;
+    }
+```
+reffering to this fee
+
+
+[01/09/2024 17:05] alec1017
+This is the fee that will be taken from the ERC20 token payment within the Payment Escrow contract before the payment is disbursed once the rental ends
+
+
+[01/09/2024 17:09] itsmetechjay
+Pinned a message.
+
+
+[01/09/2024 17:22] alec1017
+Some notes regarding the difference between policy contracts and module contracts:
+
+Modules are internal-facing contracts that store most of the state and the policies are user-facing contracts that accept user input and they get to communicate with the modules to update state
+
+Modules have permissioned and permissionless functions. Permissioned functions can only be called by policies and permissionless functions can be called by the external user.
+
+
+[01/09/2024 18:10] .cantaloupe_bob
+Does anyone know if the properties of a given NFT are included in the seaport order hash? Im not familiar with Seaport, but a potential attack surface might be:
+
+1. Lender creates order with dynamic NFT
+2. Overtime the properties of the NFT change and become more rare - therefore more valuable
+3. Due to step 2, lender submits a cancel rental tx in hopes to sell the NFT elsewhere
+4. Potential attacker front runs cancel rental tx & rents the NFT
+5. At the end of the rental, the properties of the NFT change back to common properties, but because the cancel order was front run, the lender missed the opportunity to sell the NFT when it was most valuable.
+
+The above could also just be intended functionality though. Like, the lender just takes on that risk inherently when putting up a dynamic NFT for rental.
+
+Anyway, if the properties are taken into account in the seaport hash, then this hash could be checked on order fulfillment and revert if the hashes were different. This might already be built into seaport though in which case this for sure a non issue afaik.
+
+
+[01/09/2024 18:21] alec1017
+So in the case of our protocol, each fulfillment to rent must include a `RentPayload`. This payload contains data about the fulfillment, and most importantly, it is signed by a server-side signer account controlled by ReNFT. 
+
+This means that an order cannot be fulfilled unless it gets an ok from the server-side signer. The benefit of this is that a user can request a cancelation of an order via our backend, and the server-side signer will then refuse to sign off on any orders that you specify. Therefore, no one can see your request to cancel on-chain, and it cannot be front-run.
+
+---
+
+This doesnt prevent the situation you laid out which describes an on-chain cancellation, because that has to do with the way on-chain transaction work via the mempool, and its probably intended functionality. But regardless, that functionality of order cancelation is in the realm of seaport, and is out of scope for this audit.
+
+
+[01/09/2024 18:27] .cantaloupe_bob
+Thanks for the clear response. Makes sense 🙏
+
+
+[01/09/2024 18:43] 0xjcn
+Are renters expected to perform an action via the front end to explicitly create/deploy a `rental safe`? Or will the `Factory::deployRentalSafe` be called for the user before they attempt to rent an NFT via a Seaport `fulfillment` function?
+
+
+[01/09/2024 18:44] nazariyv
+Safes will be created on the front end explicitly if the user does not have one.
+
+{Reactions}
+👍 
+
+[01/09/2024 18:51] 0xjcn
+To clarify, a user who does not currently have a safe and attempts to rent an NFT will do so via the front end and the front end will check if the user has a Safe or not. If the front end detects that a user has a safe, the front end will specify a call to `Factory::deployRentalSafe` before the user's attempt to rent the NFT. <--  Is this correct?
+
+{Reactions}
+✅ 
+
+[01/09/2024 19:24] alec1017
+**Q**: What is the point of a `PAYEE` order?
+
+**A**: 
+Seaport has a quirk that it does not allow offer items in a single order to be sent to multiple addresses when using `fulfillAdvancedOrder`. All the offer items have to be sent to the address that fulfilled the order.
+
+This doesn't work for us with PAY orders because both the asset and the payment are defined as offer items, and need to go to separate locations.  The ERC721/ERC1155 assets need to be sent to the rental safe, and the ERC20 payment needs to be sent to the payment escrow module. 
+
+To solve for this, seaport has another fulfillment function called `matchAdvancedOrders`. If you give it a list of orders, you can specify the pieces of each that you want to match together, and each of those pieces can be sent to a separate address. 
+
+So, in the case of PAY orders, a PAYEE order is constructed by the fulfiller which mirrors the offer items specified in the PAY order. To mirror the PAY order, they specify a consideration item for each of the offer items in the PAY order. These consideration items are identical except that there is an extra field on consideration items called recipient. Here, the rental safe address is marked for all ERC721/ERC1155 tokens and the payment escrow address is marked for all ERC20 tokens. 
+
+Now, once the fulfillment is executed by seaport, the offer items in the PAY order will be split to their respective recipients. 
+
+But, what if the fulfiller just decides to not be honest and chooses different recipient addresses? Well, during order validation, we check all seaport executions to make sure tokens were sent to the proper addresses. You can see that here: https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/policies/Create.sol#L691
+
+{Reactions}
+🙏 (9) 
+
+[01/10/2024 03:24] audityourcontracts
+Can you provide more information or rules for what the `server-side signer` will and won't sign? And how will fulfillers request signing of `RentPayload` when they are looking to fulfill? e.g. Web UI or API?
+
+
+[01/10/2024 04:29] anmol.eth
+Do you guys have any diagram that can help us understand the flow?
+
+{Reactions}
+hi5 
+
+[01/10/2024 08:29] zdravkohr
+@Alec1017, @nazariyv, if I understand correctly, whenever you want to upgrade a module, you will change the implementation of the Proxy that points to that module instead of using default framework's **_upgradeModule**? Is there a benefit
+
+
+[01/10/2024 08:55] 0xjcn
+I have a follow up question regarding the first answer: It is my understanding that the ZoneParameters are constructed in Seaport and then sent to the `Create` contract via `validateOrder`. Since the ZoneParameters now contain an extra field, can you point to the code that creates/modifies/fills this extra field? I understand that this code would technically be out of scope, but it would probably help in understanding the entire flow
+
+
+[01/10/2024 09:00] stryder1496
+are these contracts intended to recieve eth as payment or handle eth anywhere ?
+
+
+[01/10/2024 09:33] zdravkohr
+See lib/seaport-core
+
+{Reactions}
+👍 (2) 
+
+[01/10/2024 10:18] 0xauditism
+Only erc20 I think
+
+{Reactions}
+👍🏻 (2) 
+
+[01/10/2024 11:49] senyab
+The context of the another contract, it means that it will be executed through the delegate call proxie from the safe?
+
+```
+function reclaimRentalOrder(RentalOrder calldata rentalOrder) external {
+        // This contract address must be in the context of another 
+    ....................
+  
+```
+
+
+[01/10/2024 15:10] alec1017
+Currently, all that matters is what exists in the contracts themselves, and the data that the server side signer has signed. The code related to what it signs and doesnt sign isnt really in scope for the audit. 
+
+But, currently we plan for the signer to reject fulfillments if another user has requested the cancellation of their order first. This is similar to how openSea performs order cancellations.
+
+To start, orders will be fulfilled strictly via the web UI
+
+
+[01/10/2024 15:12] alec1017
+as of right now, no diagrams, but the contract paths arent too long.
+
+creating a rental (entrypoint is `validateOrder`):
+Seaport.sol -> Create.sol
+
+stopping a rental (entrypoint is `stopRent` and `stopRentBatch`:
+Stop.sol
+
+making a transaction:
+gnosis safe -> Guard.sol -> Hook contract (if it exists) -> target destination contract
+
+hopefully this can be of use to you
+
+{Reactions}
+✅ (4) 
+
+[01/10/2024 15:15] alec1017
+> you will change the implementation of the Proxy that points to that module instead of using default framework's _upgradeModule? 
+
+Yes, these are two different types of upgrades. The proxy upgrade does what you expect, ie, swapping the implementation contract. the default framework upgrade is for pointing the module keycode to a different address entirely. We dont expect that type of upgrade to be used for normal operations.
+
+
+[01/10/2024 15:15] alec1017
+Not currently, only ERC20 payments are accepted for now
+
+{Reactions}
+👍🏻 
+
+[01/10/2024 15:16] alec1017
+yes thats a correct assumption
+
+
+[01/10/2024 15:20] guy_in0xnito
+So  the fullfiller is the 3rd party who validates the aggreement (basically an escrow) and the rented items are kept at the place is the gnosis safe (tx. Happens here) ?
+
+
+[01/10/2024 15:22] alec1017
+> So  the fullfiller is the 3rd party who validates the aggreement
+The fulfiller is the address who owns a rental safe, and wishes to rent an asset. When they fulfill, the assets will be placed in their own rental safe. Is that what you meant here?
+
+
+[01/10/2024 15:39] zdravkohr
+@Alec1017, when an user wants to create an order, are they first calling one of the fullfill functions in Seaport? I find the names kinda confusing, because for me "fullfilling" is the second part of the process, but I am seeing in the tests that these functions are used for creating too
+
+
+[01/10/2024 15:41] alec1017
+could you link to a test thats confusing? I could give some clarity if thats helpful
+
+
+[01/10/2024 15:43] alec1017
+> when an user wants to create an order, are they first calling one of the fullfill functions in Seaport?
+No, that is only called when a fulfillment occurs by the renter
+
+
+[01/10/2024 15:46] zdravkohr
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/test/integration/Rent.t.sol#L18-L69
+
+This function here calls createOrder, but as far as I understand this does not call Seaport, it's just for creating the structs order. Then it calls fullfill
+
+{Embed}
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/test/integration/Rent.t.sol
+smart-contracts/test/integration/Rent.t.sol at 3ddd32455a849c3c6dc3...
+Contribute to re-nft/smart-contracts development by creating an account on GitHub.
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/smart-contracts-D000F
+
+
+[01/10/2024 15:51] alec1017
+i see, `createOrder` is the process of constructing a seaport order, preparing it for signing. Once finalize order is called, this order is signed by the lender and it is active. 
+
+`createOrderFulfillment` is the process of prepping for a fulfillment. This allows any last minute amendments in the tests.
+
+`finalizeBaseOrderFulfillment` is the function that actually calls seaport.
+
+if you havent seen already, there is a readme here that goes over the uses for the testing functions: https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/test/README.md
+
+
+[01/10/2024 15:54] zdravkohr
+Yeah, but when `finalizeBaseOrderFullfillment` calls seaport, it calls `seaport.fulfillAdvancedOrder` . So the creation process is also a "fullfillment"? That's what's confusing for me
+
+
+[01/10/2024 15:57] alec1017
+the creation of an active rental is the process of a lender creating and signing an order, and then the renter fulfilling that order. Which then activates the rental
+
+
+[01/10/2024 16:09] zdravkohr
+"the creation of an active rental is the process of a lender creating and signing an order". So if I want to create an order I just need to sign the data, no interactions with seaport?
+
+
+[01/10/2024 16:09] alec1017
+yup, thats correct
+
+
+[01/10/2024 16:10] zdravkohr
+That cleared a big misunderstanding. Thanks! 😄
+
+
+[01/10/2024 16:10] alec1017
+no problem!
+
+
+[01/10/2024 16:23] zdravkohr
+@Alec1017, reNFT is only for Restricted orders or not?
+
+
+[01/10/2024 16:28] alec1017
+correct, only restricted orders
+
+{Reactions}
+👍🏻 
+
+[01/10/2024 16:40] zdravkohr
+In the Seaport documentation of the fulfillBasicOrder function it is said that it is only for `ETH -> ERC20` offerings. However, the natspec of the same function in `Consideration.sol` says they are actually 6 possible combinations. I guess there is something I am not understanding or the documentation in their website is wrong. Do you happen to know why is this discrepancy there?
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/image-CCA33.png
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/image-36B60.png
+
+
+[01/10/2024 16:49] guy_in0xnito
+Hey so in seaport
+Enum ordertype  is public/restricted type of nft , 
+And in this protocol the ordertype are bit different
+Why?
+
+
+[01/10/2024 16:52] alec1017
+I wouldnt worry about `fulfillBasicOrder`. Our protocol only uses the `Advanced` order functions (`fulfillAdvancedOrder`, `fulfillAvailableAdvancedOrders`, and `matchAdvancedOrders`)
+
+
+[01/10/2024 16:52] alec1017
+They specify different types of orders. Public/restricted is just for seaport.
+
+We use ordertype to specify BASE, PAY, and PAYEE. They are different enums, one for seaport and one for our protocol
+
+
+[01/10/2024 16:55] guy_in0xnito
+So the seaport ordertype has nothing to do with the protocol
+Bcz the struct order components in seaport has the ordertype argument in it ?
+
+
+[01/10/2024 16:57] alec1017
+yeah, the seaport order type only affects the protocol in so far as it *has* to be a restricted order type. Otherwise, it wouldnt interact with our protocol at all
+
+
+[01/10/2024 17:01] 0xabhay.
+what do you mean by restricted order type?
+
+
+[01/10/2024 17:02] zdravkohr
+An order that can be fulfilled only by the offerrer or the zone
+
+{Reactions}
+✅ (3) 
+
+[01/10/2024 17:06] alec1017
+to add more context, once a restricted order is fulfilled by seaport (and all token swaps have occurred), it will call the zone contract specified to validate it. This is the `validateOrder` function on our Create Policy. 
+
+This will occur if the fulfiller (the renter) is not the offerer or the zone, and is the expected way that rental orders are fulfilled by the protocol.
+
+{Reactions}
+10_10 
+
+[01/10/2024 17:07] alec1017
+You can think of the zone contract as a callback function which is called after all swaps are made.
+
+{Reactions}
+✅ 
+
+[01/10/2024 18:40] zdravkohr
+@Alec1017, from the contest page - "He finds Alice's listing and rents". Where is Bob supposed to find Alice's listing
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/image-F2E13.png
+
+
+[01/10/2024 18:42] alec1017
+These listings would be provided by a backend API hosted by ReNFT. This is similar to the way OpenSea handles signed orders
+
+
+[01/10/2024 18:43] zdravkohr
+So Alice signs the offer and sends that data to your server through a frontend, everything happens offchain?
+
+
+[01/10/2024 18:46] alec1017
+correct
+
+{Reactions}
+❤️ 
+
+[01/10/2024 18:46] alec1017
+and a fulfiller will select an order they like, and our backend will prep that data, send it back to the fulfiller to have them execute on-chain
+
+{Reactions}
+👍🏿 (3) 
+
+[01/10/2024 19:33] audityourcontracts
+🙏  that's what I was looking for. Otherwise issues on fulfilment could be contested based on the logic of the signer. If it's only cancellations then 👍
+
+
+[01/10/2024 19:37] benrai
+I am a little bit confused. Are you at all interacting with Seaport or is your protocol a standalone fork of seaport with your adjustments
+
+
+[01/10/2024 19:37] alec1017
+standalone fork of seaport
+
+{Reactions}
+👍 
+
+[01/10/2024 19:38] audityourcontracts
+Why fork instead of sitting on top of Seaport itself?
+
+
+[01/10/2024 19:39] alec1017
+https://discord.com/channels/810916927919620096/1192185435779256391/1193921152230371491
+
+{Reactions}
+🙏 
+
+[01/10/2024 22:58] 0xjuancito
+What version of Safe will you be using?
+
+
+[01/10/2024 23:02] alec1017
+https://github.com/safe-global/safe-contracts/tree/47a3620ed937c780d26ff218b76edaaef658f7e2
+
+we use this commit hash as a dependency for the safe contracts, which is version 1.3
+
+{Reactions}
+🫡 
+
+[01/11/2024 01:46] guy_in0xnito
+So basically
+Offerer offerscin seaport (restricted order type) -> create:: validateOrder(since zone address is create.sol)  and after the fullfilment occurs a event is emitted for offchain ?
+
+{Reactions}
+👍 
+
+[01/11/2024 04:55] 0xauditism
+Do we have example hook contracts ?
+
+
+[01/11/2024 05:13] guy_in0xnito
+No i thought fullfiller was a different thrid party since there is a escrw
+But ig fullfiller is the renter
+
+
+[01/11/2024 06:44] akshaysrivastav
+where is `Create2Deployer` used in protocol?
+
+{Reactions}
+❔ (3) 
+
+[01/11/2024 11:58] guy_in0xnito
+What is the signer::deriveitemhash.  Mean ?
+
+
+[01/11/2024 12:55] 0xjcn
+It derives the EIP 712 hash for the `Item` struct
+
+{Reactions}
+👍 (2) 
+
+[01/11/2024 14:32] alec1017
+https://github.com/re-nft/smart-contracts/tree/main/src/examples
+
+you can find the example hooks in `restricted-selector`, `revenue-share`, and `whitelisted-fulfillment`
+
+There are also tests that use these hooks: https://github.com/re-nft/smart-contracts/tree/main/test/hooks
+
+{Reactions}
+thankyou 
+
+[01/11/2024 14:33] alec1017
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/test/fixtures/protocol/Protocol.sol#L57
+
+Create2 Deployer is used to deploy all of the protocol contracts
+
+
+[01/11/2024 14:34] alec1017
+right, fulfiller is the renter. But instead of the ERC20 payment tokens going directly to the lender/renter, they go to the escrow until the rental stops
+
+{Reactions}
+✅ 
+
+[01/11/2024 16:19] 0xauditism
+```
+    function contractToHook(address to) external view returns (address) {
+        // Fetch the hook that the address currently points to.
+        address hook = _contractToHook[to];
+```
+`to` refers to a safe wallet with an NFT correct ?
+
+{Reactions}
+👍 
+
+[01/11/2024 16:35] alec1017
+`to` refers to the address that the safe wallet is initiating a transaction at
+
+so for example, if you have rented a gaming NFT in your safe, and you now want to play an on-chain game by interacting with `GameContract.sol`, then the `to` address would be the game contract in this case
+
+{Reactions}
+thankyou (2) 
+
+[01/11/2024 16:59] guy_in0xnito
+Is for every  order fullfilment a new module is deployed?
+
+
+[01/11/2024 17:01] zdravkohr
+No
+
+{Reactions}
+👍 
+
+[01/11/2024 17:23] alec1017
+wanted to make a correction to this. We actually use v1.4.1 of the safe contracts. I was mistaken here. The commit has is correct though.
+
+
+[01/11/2024 17:51] zdravkohr
+@Alec1017, I am seeing now that besides orderComponents there are also orderParameters that are send to the fulfill function of seaport. However, the user signs the components, not the parameters. How does that work? Maybe the seaport contract constructs orderComponents from the orderParameters?
+
+
+[01/11/2024 17:58] alec1017
+yes, thats correct. OrderComponents is signed, and the original components are converted to `OrderParameters`
+
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/test/fixtures/engine/OrderCreator.sol#L268
+
+{Reactions}
+👍 
+
+[01/11/2024 18:36] mladenov0603
+Are there any docs about what are offers?
+As a reference i can give this code example
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/policies/Create.sol#L197
+
+{Embed}
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/policies/Create.sol
+smart-contracts/src/policies/Create.sol at 3ddd32455a849c3c6dc3c3aa...
+Contribute to re-nft/smart-contracts development by creating an account on GitHub.
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/smart-contracts-D000F
+
+
+[01/11/2024 18:57] alec1017
+you can read about offer items from seaport's docs: https://docs.opensea.io/reference/seaport-overview#order
+
+In this particular context, these offers are the assets that the lender will be lending to the renter
+
+{Embed}
+https://docs.opensea.io/reference/seaport-overview
+Seaport Overview
+SeaportSeaport is a marketplace contract for safely and efficiently creating and fulfilling orders for ERC721 and ERC1155 items. Each order contains an arbitrary number of items that the offerer is willing to give (the "offer") along with an arbitrary number of items that must be received along with...
+
+{Reactions}
+👍 (2) 
+
+[01/11/2024 19:54] trachev
+@Alec1017 is validateOrder only called on creation of order, or also during fulfillment of order?
+
+
+[01/11/2024 19:58] alec1017
+Only during the fulfillment of the order
+
+
+[01/11/2024 20:05] trachev
+Got it. So in this part of the dev comments above the validateOrder function:
+`It can be considered the entrypoint to creating a rental.`
+'creating a rental' implies the start of the renting process by a third party and not the creation of the rental offer, right?
+
+{Reactions}
+👍 
+
+[01/11/2024 20:38] alec1017
+thats correct, it implies that the lender has signed an order, a fulfiller has called a seaport fulfillment function, and once seaport transfers the assets, seaport will call `validateOrder`.
+
+From our protocol's perspective, that is the entrypoint
+
+{Reactions}
+👍 (2) 
+
+[01/11/2024 21:54] trachev
+@Alec1017 sent a DM.
+
+
+[01/12/2024 03:57] blckhv
+Who will be assigned to CREATE_SIGNER role?
+
+{Reactions}
+👀 (3) 
+
+[01/12/2024 05:09] petro_1912
+Hello, guys!
+
+
+[01/12/2024 05:20] petro_1912
+when rental order becomes active, how PaymentEscrow works?
+
+
+[01/12/2024 05:21] petro_1912
+PaymentEscrow only incleseDeposit to increase balanceOf storage slot instead of getting paid ERC20 token directly, right?
+
+
+[01/12/2024 08:25] 0xabhay.
+modules contracts are the  implementation contract of Proxy.sol ?so what is the use of proxiable.sol
+
+
+[01/12/2024 09:10] infectedfuture
+hi, so there's no entry points for users in these policies? Only for admin, protocol itself, gnosis and opensea?
+
+
+[01/12/2024 09:19] 0xjcn
+User's can stop a rental via the `Stop.sol` policy. They can also deploy a safe via the `Factory.sol` policy.
+
+{Reactions}
+thankyou (2) 👍 
+
+[01/12/2024 14:24] alec1017
+`CREATE_SIGNER` is a privileged EOA which will live on the ReNFT backend. It will be owned by ReNFT
+
+
+[01/12/2024 14:24] alec1017
+ERC20 payments will sit in the escrow contract until the rental expires. Once the rental has stopped, then the payments in the escrow will be sent to the correct parties
+
+
+[01/12/2024 14:27] alec1017
+we use ERC-1822 for our proxy pattern, which is UUPS. `Proxiable` is the implementation contract. more info here:
+
+https://eips.ethereum.org/EIPS/eip-1822
+
+{Reactions}
+✅ 
+
+[01/12/2024 17:01] petro_1912
+Thanks @Alec1017
+
+
+[01/12/2024 17:06] devblixt_
+hey folks, just starting on this audit. if someone has already started, can you tell me how much knowledge of seaport this requires?
+
+
+[01/12/2024 17:09] petro_1912
+Renter can fullfill any ERC20 token which is not rebasing or fee-to-transfer as consideration item for rental items? 
+I mean user can freely choose the type of token or should choose only the type based on offerer?
+
+
+[01/12/2024 17:30] zdravkohr
+The offerer specifies what consideration tokens are expected
+
+
+[01/12/2024 18:23] alec1017
+its helpful to know how seaport orders are created, signed, and fulfilled. 
+
+Some info here on how we do that with our protocol: 
+
+https://github.com/code-423n4/2024-01-renft/blob/main/docs/creating-a-rental.md
+https://github.com/code-423n4/2024-01-renft/blob/main/docs/fulfilling-a-rental.md
+
+It would be helpful to check out seaports documentation to understand the definitions of the seaport structs as well
+
+
+[01/12/2024 19:38] nican0r
+@Alec1017  when a call is made to `validateOrder` the `zoneParams.offer`  key has a value that's an array of `SpentItem` , does this mean that when a renter's making an offer they can make their payment with multiple different ERC20 tokens?
+
+
+[01/12/2024 19:40] alec1017
+thats correct
+
+{Reactions}
+👍 
+
+[01/12/2024 21:47] infectedfuture
+`policies/Stop.sol` and `policies/Guard.sol` are set as a `module` and a `guard` of the Safe as defined here? 
+https://docs.safe.global/safe-smart-account/safe-smart-account
+
+
+[01/12/2024 21:52] infectedfuture
+seems so yes
+
+
+[01/12/2024 21:53] alec1017
+yes thats correct
+
+{Reactions}
+✅ 
+
+[01/13/2024 00:38] tamayonft
+what is the use for a payee order?
+
+{Reactions}
+👀 
+
+[01/13/2024 00:41] tamayonft
+to rever pay order i can say?
+
+
+[01/13/2024 00:41] tamayonft
+revert*
+
+
+[01/13/2024 01:30] 0xfave
+@Alec1017 can anyone create a hook?
+if yes where? and how?
+
+
+[01/13/2024 01:36] tx.origin
+Hooks need to be whitelisted by the protocol
+
+{Reactions}
+👍 (2) 
+
+[01/13/2024 03:06] ladboy233
+@Alec1017 Dmed
+
+
+[01/13/2024 09:59] infectedfuture
+what does "if the user does not have one" means? How does the system knows if a user already has a safe? Is this managed off-chain?
+
+
+[01/13/2024 14:58] anshujalan
+Create policy checks if the recipient is a valid rental safe owned by the fulfiller: <https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/policies/Create.sol#L647>
+
+{Reactions}
+✅ 
+
+[01/13/2024 15:00] windowhan001
+Hello, I have a question. Is only one Kernel Contract deployed? Can we assume that the entity deploying the Policy and Module is the same as the Kernel Contract Deployer?
+
+
+[01/13/2024 15:06] ladboy233
+```
+- `PAY`: This order type describes an order in which the lender wishes to *pay* the renter for renting out their asset
+```
+
+
+[01/13/2024 15:11] ladboy233
+what does this mean?
+
+
+[01/13/2024 15:11] ladboy233
+lender wishes to pay the renter?
+
+{Reactions}
+👍 
+
+[01/13/2024 15:12] ladboy233
+for example, lender has a bored ape NFT, he wants to lend it out
+
+
+[01/13/2024 15:12] ladboy233
+he is willing to receive payment settled in USDC (renter pay 10000 USDC to borrow NFT out)
+
+
+[01/13/2024 15:12] ladboy233
+in this context, I still have trouble understand "lender wishes to pay the renter"
+
+
+[01/13/2024 15:12] ladboy233
+I thought renter should pay the lender?
+
+
+[01/13/2024 15:13] ladboy233
+so what is the order type "PAY" trying to do 🙂
+
+
+[01/13/2024 15:13] nazariyv
+1/ yes
+2/ yes
+
+{Reactions}
+🫡 
+
+[01/13/2024 15:14] nazariyv
+as a specific example, lender wants to boost their in game score. Think BAYC's dookey dash game. Some people paid professional players to play for them to boost their scores. That is why, lender can stop this rental early (if they are not satisfied with the player)
+
+{Reactions}
+👍🏾 
+
+[01/13/2024 15:16] ladboy233
+that make sense, so after renter rent NFT from lender, lender can use order type "PAY" to get their NFT back?
+
+
+[01/13/2024 15:16] ladboy233
+thanks for clarification
+
+
+[01/13/2024 15:16] ladboy233
+so the order type "PAY" is only relevant when the lender wants to stop the rental?
+
+
+[01/13/2024 15:17] ladboy233
+Can I dm you sir?
+
+
+[01/13/2024 15:49] web3skid
+. @0xladboy | Sparkware
+
+
+[01/13/2024 16:31] zdravkohr
+But how is the game nft being used if its locked in the safe
+
+
+[01/13/2024 16:34] 0xjcn
+Likely by being able to show ownership of the nft for the game
+
+{Reactions}
+👍 
+
+[01/13/2024 16:47] web3skid
+yeah exactly
+
+
+[01/13/2024 16:49] alec1017
+https://discord.com/channels/810916927919620096/1192185435779256391/1194360983892803614
+
+
+[01/13/2024 16:58] ladboy233
+via genosis safe arbitrary call
+
+
+[01/13/2024 22:28] ladboy233
+I still have trouble understand what exactly is payee order trying to do?
+
+
+[01/13/2024 22:29] ladboy233
+> So, in the case of PAY orders, a PAYEE order is constructed by the fulfiller which mirrors the offer items specified in the PAY order.
+
+
+[01/13/2024 22:29] ladboy233
+what does this mean?
+
+
+[01/13/2024 22:34] ladboy233
+sorry, I still have trouble understanding what does the PAY order trying to do
+
+
+[01/13/2024 22:34] ladboy233
+lender can use order type "PAY" to get their NFT back?
+
+
+[01/13/2024 22:35] ladboy233
+so first they create a PAY order then after order is fulfilled,
+
+
+[01/13/2024 22:35] ladboy233
+they can call stopRent?
+
+
+[01/13/2024 22:35] ladboy233
+but I thought stopRent can be used for lender to get their nft back early no matter the order type is BASE OR PAY any time
+
+
+[01/13/2024 22:36] ladboy233
+so why
+
+
+[01/13/2024 22:36] ladboy233
+> the lender wishes to *pay* the renter for renting out their asset.
+
+
+[01/13/2024 22:50] trachev
+PAY order is for a type of rental where the renter does not give any consideration to the lender, they just rent some tokens and on top of that get paid by the lender.
+
+
+[01/13/2024 22:52] trachev
+It was described in the docs that it may happen in the case of a game, where the lender can gain sth in the game if they lend out specific assets.
+
+
+[01/13/2024 22:57] trachev
+Here you can read more about the types of orders:
+https://github.com/code-423n4/2024-01-renft/blob/main/docs/creating-a-rental.md
+
+{Embed}
+https://github.com/code-423n4/2024-01-renft/blob/main/docs/creating-a-rental.md
+2024-01-renft/docs/creating-a-rental.md at main · code-423n4/2024-0...
+Contribute to code-423n4/2024-01-renft development by creating an account on GitHub.
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/0c2814ff-33b7-4f34-9f4b-404078dce263-284BA
+
+{Reactions}
+👍 
+
+[01/14/2024 01:19] ladboy233
+emm lender lend asset out, and still needs to give money to renter?
+
+
+[01/14/2024 01:24] ladboy233
+actually that begin to make sense
+
+
+[01/14/2024 01:25] ladboy233
+suppose a game, when the owner of the nft rent nft out and also pay another user to play the game with ERC20 token
+
+
+[01/14/2024 01:42] ladboy233
+that is ORDER_TYPE PAY
+
+
+[01/14/2024 01:42] ladboy233
+what about PAYEE
+
+
+[01/14/2024 01:42] ladboy233
+is there any practical example?
+
+
+[01/14/2024 01:51] ladboy233
+the PAYEE order is when the renter pays both nft and ERC20 token to lender???
+
+
+[01/14/2024 02:03] guy_in0xnito
+Ya ig
+Since it says opp of PAY order
+So offer item of PAY  == consideration item of PAYEEE
+
+
+[01/14/2024 06:58] 0xabhay.
+how the user will create a seaport order
+
+
+[01/14/2024 07:26] guy_in0xnito
+Through seaport!
+
+
+[01/14/2024 07:36] audityourcontracts
+See https://github.com/code-423n4/2024-01-renft/blob/main/docs/creating-a-rental.md
+
+
+[01/14/2024 07:38] audityourcontracts
+There's also a fixture to make creating an order easier -> https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/test/fixtures/engine/OrderCreator.sol#L93
+
+
+[01/14/2024 09:16] infectedfuture
+if you haven't seen these docs yet: https://discord.com/channels/810916927919620096/1192185435779256391/1194298479665750087
+
+
+[01/14/2024 09:19] infectedfuture
+well, that's even better here: https://discord.com/channels/810916927919620096/1192185435779256391/1194360983892803614
+
+
+[01/14/2024 09:39] infectedfuture
+same question, the link does not really tell how/where the seaport order is created
+Let say I have a raw ERC721 not listed anywhere and want to rent it through reNFT, how does it works?
+
+
+[01/14/2024 09:47] infectedfuture
+for what I can say, the seaport order is created somewhere else, when configuring the order the `Create` contract address is set as the zone address parameter of the order, then the execution of the seaport order creation will call the `Create.validateOrder`, and a `RentalOrder` will be created
+
+
+[01/14/2024 09:48] infectedfuture
+I'm trying to find on opensea how to create such order but I never listed any nft 😅 I can find some of the parameters, but not the zone
+
+
+[01/14/2024 09:52] infectedfuture
+Or maybe it will be through the project front-end?
+
+
+[01/14/2024 09:53] 0xjcn
+Likely a user will create/sign an order via the fron-end and then the order will be listed on the reNFT website. From there a renter can view available orders via the website and create a fulfillment tx for those orders
+
+
+[01/14/2024 10:01] infectedfuture
+yes you are right thanks, I think this also answer my question: https://docs.opensea.io/reference/post_offer
+opensea has an API endpoint to create/fullfil/..., and its possible to attach a zone address to the offer there
+
+{Embed}
+https://docs.opensea.io/reference/post_offer
+Create Item Offer
+Create an offer to purchase a single NFT (ERC721 or ERC1155).
+
+{Reactions}
+✅ 
+
+[01/14/2024 12:23] guy_in0xnito
+What is the _insert function doing in accumulator.sol ?
+
+
+[01/14/2024 12:24] havewemeetbefore
+👍
+
+
+[01/14/2024 12:38] ali_shehab.
+It is inserting elements in dynamic array
+
+
+[01/14/2024 12:44] ali_shehab.
+I think because the number of items is not known before so it adds them in a dynamic array and then converts it to a static array in the other function (_convertToStatic)
+
+
+[01/14/2024 15:32] mussucal
+How many hooks possible in a rental order ? Specifically, how many each of different types - onTransaction, onStart, onStop of hooks possible in a rental order ?
+
+
+[01/14/2024 16:23] alec1017
+as many as you (the lender) wants to add to the hook
+
+
+[01/14/2024 16:32] mussucal
+/ *   Further, since the Stop policy is a whitelisted module on safe, reclaimRentalOrder() can only be called via the context of the Stop policy contract, which prevents unauthorized reclaiming */
+This is from comment on 'reclaimRentalOrder'. It says Stop policy is whitelisted. When and where is it whitelisted ?
+
+
+[01/14/2024 16:36] ev_om
+That's maybe a bit inaccurate since it isn't exactly "whitelisted", but it is added to safes on deployment [here](https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/policies/Factory.sol#L124)
+
+
+[01/14/2024 16:36] yashar0x
+Its considered a privileged gnosis module that is added to the safe upon deployment. Because of this, it is not restricted by the whitelist requirements
+
+
+[01/14/2024 16:37] mussucal
+Thanx a lot. I got it.
+
+{Reactions}
+🤝 
+
+[01/14/2024 16:42] alec1017
+yup thats correct, its a badly worded comment on my behalf
+
+
+[01/14/2024 16:42] alec1017
+this is the correct way to think about it
+
+{Reactions}
+🙂 
+
+[01/14/2024 20:26] infectedfuture
+thanks! this complete well what i needed
+
+
+[01/14/2024 20:47] tamayonft
+how te renter pay the consideration erc20?
+
+
+[01/14/2024 20:47] tamayonft
+at the beggining or at the final?
+
+
+[01/14/2024 20:59] tamayonft
+or the seaport is sending directly to the escrow contract
+
+
+[01/14/2024 21:06] web3skid
+at the beginning
+
+{Reactions}
+👍 
+
+[01/14/2024 21:29] tamayonft
+that transfer its made it by the seaport rigth?
+
+{Reactions}
+👍 
+
+[01/14/2024 21:32] audityourcontracts
+You can see in `forge test --match-test test_Success_Rent_BaseOrder_ERC721 -vvvvv`
+
+{Reactions}
+👍 
+
+[01/14/2024 22:51] tamayonft
+question the rentalSigner is a entity of the protocol or each renter have to sign the order?
+
+
+[01/14/2024 22:56] tamayonft
+i see it but i dont see any transfer made by the  renter i suppose that is made it by the seaport and sent it to the escrow
+
+{Reactions}
+👍 
+
+[01/14/2024 23:13] evmboi32
+How can user enable the new whitelisted module on the safe?
+
+
+[01/14/2024 23:21] evmboi32
+What contracts will be used as `whitelistedDelegates` ?
+
+
+[01/15/2024 01:19] audityourcontracts
+You should see something like this;
+```│   ├─ [24787] MERC721_0::transferFrom(alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], RentalSafe_bob: [0x0607eD008D1F8EdC5B6eBD5e633cF2f4BDF973dD], 0)
+    │   │   │   ├─ emit Transfer(from: alice: [0x328809Bc894f92807417D2dAD6b7C998c1aFdac6], to: RentalSafe_bob: [0x0607eD008D1F8EdC5B6eBD5e633cF2f4BDF973dD], tokenId: 0)
+    │   │   │   └─ ← ()
+    │   │   ├─ [32470] MERC20_0::transferFrom(bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e], ESCRW: [0xE9D5296dCEaB543fA0D5929c5488C930e8EA1B34], 100)
+    │   │   │   ├─ emit Transfer(from: bob: [0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e], to: ESCRW: [0xE9D5296dCEaB543fA0D5929c5488C930e8EA1B34], value: 100)
+    │   │   │   └─ ← true
+    │   │   └─ ← 0x4ce34aa200000000000000000000000000000000000000000000000000000000
+```
+
+
+[01/15/2024 01:21] audityourcontracts
+`alice` sends the 721 to bob's safe and `bob` sends the erc20 to `ESCRW`. This happens in seaport's `fulfillAdvancedOrder` before `validateOrder` in `CreatePolicy`.
+
+
+[01/15/2024 02:11] tamayonft
+thanks so much sr
+
+{Reactions}
+👊 
+
+[01/15/2024 02:11] tamayonft
+other question
+
+
+[01/15/2024 02:11] tamayonft
+the rentalSigner in the test is a entity of the protocol or each renter have to sign the order?
+
+
+[01/15/2024 02:45] audityourcontracts
+There's two signers. One for the seaport order  `_signSeaportOrder` in `OrderCreator.sol` and one for the rental order see `_signProtocolOrder` in `OrderFulfuller.sol`. The seaport signer for a base order is the lender and the rental signer is the reNFT backend. Note in `OrderCreator.sol` that PAYEE orders are not signed (at the seaport level) and there's an explanation as to why.
+
+{Reactions}
+❤️ 
+
+[01/15/2024 04:27] tamayonft
+so there is just one signer for all rentals
+
+
+[01/15/2024 04:27] tamayonft
+renter doesnt have to sign the order
+
+
+[01/15/2024 04:43] audityourcontracts
+My suggestion would be to go through `Rent.t.sol` and look for `finalizeOrder()`. This calls `_createSignedOrder()` and the `offerer` signs the order. But there's some variation between BASE and PAYEE. But in general I believe you are right, the renter doesn't sign because they are not the `offerer` they are the fulfiller.
+
+
+[01/15/2024 05:51] guy_in0xnito
+Why is the _processPayOrderOffer  different than _processPayOrderOffer 
+In the rentalItems struct initialisation ?
+
+
+[01/15/2024 06:10] 0xabhay.
+The validateOrder function in the Create contract is only called as part of the Seaport protocol's order fulfillment process. If no renter comes forward to fulfill (rent) an NFT, the validateOrder function will not be triggered, and the rental process will not proceed.?
+
+
+[01/15/2024 06:13] ev_om
+correct
+
+
+[01/15/2024 08:03] pkqs90
+After reading through the docs and this channel, I have a question - Seaport is only used for: 1. lender signs order (during create phase, which is done offchain); 2. renter selects an order on reNFT web and calls seaport fulfill order (which calls `validateOrder` of the Create policy). So why introduce seaport in the first place? seems all thats needed is hash signing + order matching + callback, and using seaport for that is an overkill
+
+
+[01/15/2024 08:03] pkqs90
+pls correct me if I'm wrong about the data flow or how seaport is used. Thanks!
+
+
+[01/15/2024 10:23] alix40
+I think seaport is also used (when the renter uses fullfill order) to send the tokens to the protocoll escrow and to send the NFT to the safe wallet of the Renter, and after this is successfully done, the create Policy (which is the seaport zone) get's called
+
+{Reactions}
+👍 
+
+[01/15/2024 11:02] pkqs90
+Oh yeah, it also does the transferring part. I did a quick lookup on seaport's code and quickly got frustrated cuz there is so many code lol. Anyways, just wondering about the design choice since seaport seems to have so many complicated features.
+
+
+[01/15/2024 12:03] anjali_t
+```
+/** 
+     * @dev Calculates the pro-rata split based on the amount of time that has elapsed in
+     *      a rental order. If there are not enough funds to split perfectly, rounding is
+     *      done to make the split as fair as possible.
+     *
+     * @param amount      Amount of tokens for which to calculate the split.
+     * @param elapsedTime Elapsed time since the rental started.
+     * @param totalTime   Total time window of the rental from start to end.
+     *
+     * @return renterAmount Payment amount to send to the renter.
+     * @return lenderAmount Payment amoutn to send to the lender.
+     */
+    function _calculatePaymentProRata(
+        uint256 amount,
+        uint256 elapsedTime,
+        uint256 totalTime
+    ) internal pure returns (uint256 renterAmount, uint256 lenderAmount) {}
+```
+
+
+[01/15/2024 12:04] anjali_t
+any specific interval for elapsedTime?
+
+
+[01/15/2024 12:10] souilos
+Hi guys, is the safe valid for an indefinite or definite period?
+
+
+[01/15/2024 12:14] trachev
+Where can we see the Hook.sol contract?
+
+
+[01/15/2024 12:14] souilos
+Another question, can a single user have multiple safes? if yes, how can he manage them?
+
+
+[01/15/2024 12:27] infectedfuture
+who deploys the safe? Is it the user?
+
+
+[01/15/2024 12:33] 0xjcn
+the deployment of a safe and the initialization of the owners for a safe is permissionless
+
+{Reactions}
+👍 (2) 
+
+[01/15/2024 13:13] guy_in0xnito
+The proxy ithink is used to change the safe(guard.sol)
+
+
+[01/15/2024 13:13] guy_in0xnito
+?
+
+
+[01/15/2024 13:58] pkqs90
+```
+/**
+ * @dev An order contains eleven components: an offerer, a zone (or account that
+ *      can cancel the order or restrict who can fulfill the order depending on
+ *      the type), the order type (specifying partial fill support as well as
+ *      restricted order status), the start and end time, a hash that will be
+ *      provided to the zone when validating restricted orders, a salt, a key
+ *      corresponding to a given conduit, a counter, and an arbitrary number of
+ *      offer items that can be spent along with consideration items that must
+ *      be received by their respective recipient.
+ */
+struct OrderComponents {
+    address offerer;
+    address zone;
+    OfferItem[] offer;
+    ConsiderationItem[] consideration;
+    OrderType orderType;
+    uint256 startTime;
+    uint256 endTime;
+    bytes32 zoneHash;
+    uint256 salt;
+    bytes32 conduitKey;
+    uint256 counter;
+}
+```
+Reading through seaport order struct, it uses an array for offer and considerations. In this protocol's use case, does it support renting multiple items (e.g. 2 dfiferent erc721, or 1 erc721 and 1 erc1155)? and can the consideration come in two erc20s? or is it just strictly 1 erc721 or 1 erc1155 for offer, and 1 erc20 for consideration.
+
+
+[01/15/2024 14:20] auditsea
+The protocol team will be deploying forked version of seaport and use it?
+
+{Reactions}
+✅ (2) 
+
+[01/15/2024 14:52] alec1017
+nothing specific, elapsed time can be as small as 1
+
+
+[01/15/2024 14:53] alec1017
+there is no limit on how long a safe is valid for
+
+{Reactions}
+👍🏻 
+
+[01/15/2024 14:54] alec1017
+examples here: https://discord.com/channels/810916927919620096/1192185435779256391/1195012354975473684
+
+
+[01/15/2024 14:55] alec1017
+yes it can be in all the combinations that you described
+
+{Reactions}
+👌 
+
+[01/15/2024 15:31] auditsea
+@Alec1017 - non-restricted orders in Seaport do not call `validateOrder` but just process exchange, how do you guys handle that?
+
+
+[01/15/2024 15:36] alec1017
+we dont intend to, by specifying a non-restricted order, you dont interact with our protocol in any way
+
+
+[01/15/2024 15:42] okolicodes
+@Alec1017 how many hooks can be linked/connected to an order ?
+
+
+[01/15/2024 15:55] auditsea
+Does it matter? 🤔
+
+{Reactions}
+👍 
+
+[01/15/2024 16:57] alec1017
+as many as you want
+
+{Reactions}
+👍 
+
+[01/15/2024 17:21] okolicodes
+Okay.
+
+
+[01/15/2024 19:24] mladenov0603
+What's the point of adding items to `rentalItems` array since the array is in memory and data from this array is not used
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/policies/Create.sol#L301
+
+{Embed}
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/policies/Create.sol
+smart-contracts/src/policies/Create.sol at 3ddd32455a849c3c6dc3c3aa...
+Contribute to re-nft/smart-contracts development by creating an account on GitHub.
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/smart-contracts-D000F
+
+
+[01/15/2024 19:28] zdravkohr
+Its being returned from convertToItems
+
+{Reactions}
+🙂 👍 
+
+[01/15/2024 21:28] irving6969
+what's entry point  to nft rented by a renter?
+
+
+[01/16/2024 02:20] guy_in0xnito
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/Kernel.sol#L212
+
+{Embed}
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/Kernel.sol
+smart-contracts/src/Kernel.sol at 3ddd32455a849c3c6dc3c3aad7a33a6c9...
+Contribute to re-nft/smart-contracts development by creating an account on GitHub.
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/smart-contracts-D000F
+
+
+[01/16/2024 02:21] guy_in0xnito
+
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/IMG_20240116_075143-B2A4E.jpg
+
+
+[01/16/2024 02:23] guy_in0xnito
+Can anyone tell me the need for 1:not mapping Keycode[] 
+2: using policy[] in mapping
+
+
+[01/16/2024 02:48] alec1017
+entrypoint is by fulfilling a seaport order. See here: 
+
+https://github.com/code-423n4/2024-01-renft/blob/main/docs/creating-a-rental.md
+
+https://github.com/code-423n4/2024-01-renft/blob/main/docs/fulfilling-a-rental.md
+
+
+[01/16/2024 02:51] alec1017
+1) can you provide more detail about what you would like explained?
+
+2) policy[] is mapped so once a module contract is changed, we know all policies that depend on that module. So then, if the module is ever changed (by pointing the keycode to a new address), we can call  each policy that depends on the module, and call `updateDependencies()` which will notify the policy of a module change
+
+
+[01/16/2024 03:02] guy_in0xnito
+What are the needs for different types of mapping
+Like i get that we are mapping a particular keycode to a module and vice versa (but why do we need it in both order)
+And what is the policy in the another mapping
+Especially when it is dependent upon the modules ?
+
+
+[01/16/2024 05:32] viraz4331
+@Alec1017 so for fulfiling the server signs the message on behalf of the renter ?
+
+
+[01/16/2024 05:41] web3skid
+Sponsors asked us to ask here if it's a general question or create a private thread and talk on it if what you want to discuss is sensitive (i.e a security bug)
+
+{Reactions}
+👍 
+
+[01/16/2024 06:04] daniel526
+@Alec1017 check private thread
+
+{Reactions}
+👍 
+
+[01/16/2024 07:01] alix40
+I tried to summarize Point of Vue of Renter and Lender on the platform using diagrams, could anyone validate them and tell me if i have correct understanding
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/image-66109.png
+
+
+[01/16/2024 08:07] irving6969
+`//* Check: The data matches the signature and that the protocol signer is the one that signed.
+        if (!kernel.hasRole(signer, toRole("CREATE_SIGNER"))) {
+            revert Errors.CreatePolicy_UnauthorizedCreatePolicySigner();
+        }
+`
+
+
+[01/16/2024 08:07] irving6969
+who will get this signer role?
+
+
+[01/16/2024 08:09] 0xauditism
+https://discord.com/channels/810916927919620096/1192185435779256391/1195372636922970173
+
+{Reactions}
+10_10 ❤️ 
+
+[01/16/2024 08:31] rekcah5105
+Who has "CREATE_SIGNER" role?
+
+
+[01/16/2024 08:31] kriko.eth
+check one message above yours
+
+
+[01/16/2024 10:30] viraz4331
+@Alec1017 can u check the pvt thread
+
+{Reactions}
+👍 
+
+[01/16/2024 13:14] guy_in0xnito
+Sir @Alec1017
+
+
+[01/16/2024 13:29] woolcentaur
+So just to clarify, OrderCreator.sol and Orderfulfiller.sol are only for testing purposes and in reality, orders will be created/fulfilled through seaport contracts?
+
+{Reactions}
+👍 
+
+[01/16/2024 13:41] ali_shehab.
+Yes
+
+
+[01/16/2024 14:25] 0xthec0der
+@Alec1017 Kindly sent you a DM.
+
+
+[01/16/2024 14:38] alec1017
+we need it in the other direction so that we can know the address of the module when just given the keycode
+
+https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/Kernel.sol#L180
+
+because when policies are instantiated, we dont pass in module addresses, we pass in module keycodes
+
+
+[01/16/2024 14:39] alec1017
+hey, this is totally correct!
+
+{Reactions}
+🫡 
+
+[01/16/2024 18:44] bobby.soldev
+thx, very cool!
+
+{Reactions}
+🫡 
+
+[01/17/2024 05:34] guy_in0xnito
+Hey guard is the safe right ?
+
+
+[01/17/2024 07:56] zdravkohr
+No, guard is used to verify transactions executed by the safe
+
+{Reactions}
+👍 (2) 
+
+[01/17/2024 07:56] zdravkohr
+The contest is not over yet
+
+
+[01/17/2024 07:59] rekcah5105
+@Alec1017 what can be the criteria for choosing a NFT for a player?
+
+
+[01/17/2024 08:08] alix40
+How many people got scared by this haha
+
+{Reactions}
+4739_Skeletor (2) 
+
+[01/17/2024 08:30] zdravkohr
+Ngl, me kinda 😄
+
+{Reactions}
+😅 
+
+[01/17/2024 09:19] 0xabhay.
+If a user already has a safe wallet, do they still need to create a new safe wallet using  frontend?
+
+
+[01/17/2024 09:21] j4x_98
+No they can provide its address when fulfilling an order
+
+
+[01/17/2024 09:49] 0xabhay.
+It is mandatory to use the Safe Wallet deployed by the factory contract.?
+
+
+[01/17/2024 09:50] ev_om
+Yes https://github.com/re-nft/smart-contracts/blob/3ddd32455a849c3c6dc3c3aad7a33a6c9b44c291/src/policies/Create.sol#L649-L651
+
+{Reactions}
+🙏 
+
+[01/17/2024 10:54] ali_shehab.
+Because of the guard created by the protocol else if u can use any safe wallet than you can add the guard you want, and transfer the nft
+
+
+[01/17/2024 13:18] olanre_waju
+@Alec1017 can the consideration be any erc20 token?
+
+
+[01/17/2024 13:29] 0xceletia
+what exactly OnlyRentalSafeAllowed is restricting
+
+
+[01/17/2024 14:39] _givn
+Only the rental safe (wallet) can call this function (through delegate call).
+See `_reclaimRentedItems`
+
+
+[01/17/2024 14:39] alec1017
+for the scope of this audit, yes
+
+
+[01/17/2024 14:39] 0xceletia
+then does it mean any rental safe owner can call
+
+
+[01/17/2024 14:40] 0xceletia
+through which delegatecall does it matter
+
+
+[01/17/2024 14:41] alec1017
+any rental safe owner can initiate a rental using their rental safe
+
+
+[01/17/2024 14:42] 0xceletia
+so can't call the function directly, right?
+
+{Reactions}
+👍 (2) 
+
+[01/17/2024 14:42] 0xceletia
+but can call through a policy
+
+{Reactions}
+👍 
+
+[01/17/2024 14:51] blckhv
+https://github.com/code-423n4/2024-01-renft/tree/main?tab=readme-ov-file#rebasing-or-fee-on-transfer-erc20-implementations just to prevent the fee-on-transfer and rebase issues that will be submitted after this message 😄
+
+{Embed}
+https://github.com/code-423n4/2024-01-renft/tree/main?tab=readme-ov-file
+GitHub - code-423n4/2024-01-renft
+Contribute to code-423n4/2024-01-renft development by creating an account on GitHub.
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/0c2814ff-33b7-4f34-9f4b-404078dce263-284BA
+
+{Reactions}
+😆 (6) 
+
+[01/17/2024 15:40] _givn
+Is PAY order always created first or it's possible to create a PAYEE order as an offer for a nft?
+
+
+[01/17/2024 15:42] auditsea
+Usually, they will be called in a single transaction because they are called from matching order function from seaport.
+
+{Reactions}
+👍 (2) 
+
+[01/17/2024 16:12] olanre_waju
+@Alec1017  Please help with the part of the code where the NFT is returned back to the owner(LENDER)
+
+
+[01/17/2024 16:22] zdravkohr
+What help do you want
+
+
+[01/17/2024 16:28] benrai
+Fee on transfer tokens and rebasing tokens are excluded as stated on the contest page, right?
+
+{Reactions}
+✅ (2) 
+
+[01/17/2024 16:29] auditsea
+In `Stop.sol` by deriving `Reclaimer.sol`
+
+{Reactions}
+👍 
+
+[01/17/2024 16:29] kriko.eth
+yes
+
+
+[01/17/2024 17:20] kriko.eth
+what is the intended purpose of `whitelistedExtensions` in the `Storage` contract?
+
+
+[01/17/2024 17:44] zdravkohr
+It lists contracts that can be enabled as safe modules
+
+{Reactions}
+👍 
+
+[01/17/2024 19:42] kriko.eth
+yep that is clear, I am more interested in an example of such whitelist 😄
+
+
+[01/17/2024 19:43] kriko.eth
+like a reason what can such a module be
+
+
+[01/17/2024 19:47] ev_om
+asked that in dm, to save the sponsor from answering twice:
+
+> hey, we currently dont have any implementation examples for whitelisted modules **yet**, but the idea is that later on we will work with protocols that want to have a better integration with our rental safes. 
+> 
+> By using whitelisted modules, we could implement custom functionality for that protocol which our users could opt into. 
+> 
+> Of course, these modules will be audited before they are whitelisted.
+
+
+[01/17/2024 19:58] kriko.eth
+thanks)
+
+{Reactions}
+👍 
+
+[01/17/2024 20:34] trachev
+@Alec1017  I can't find any info on `seaportPayload.orderHash` in the Seaport docs. Can you give some more details on it?
+
+
+[01/17/2024 21:26] olanre_waju
+@Alec1017 what wil be the cost to a renter who is willing to fulfill a PayOrder?
+
+
+[01/17/2024 21:29] zdravkohr
+You are asking how many tokens he will receive?
+
+
+[01/17/2024 21:31] alec1017
+`seaportPayload` is a struct made by our protocol to make it easier to deal with the data we receive from seaport after an order has been fulfilled. Our protocol receives a `ZoneParameters` struct when seaport calls `validateOrder` on the Create Policy. The `orderHash` value is the hash of the order that seaport had just fulfilled
+
+
+[01/17/2024 21:32] olanre_waju
+no, how many he has to pay
+
+
+[01/17/2024 21:32] trachev
+is it unique for every order?
+
+
+[01/17/2024 21:33] alec1017
+seaport orders contain a `salt` value to make the orders unique
+
+{Reactions}
+✅ 
+
+[01/17/2024 21:34] alec1017
+the cost for a BASE order is whatever amount of ERC20 tokens that the lender specifies when they sign the order
+
+
+[01/17/2024 21:34] olanre_waju
+for a PayOrder?
+
+
+[01/17/2024 21:34] zdravkohr
+same
+
+
+[01/17/2024 21:34] irving6969
+salt is specified by user or juz protocol implement with increase counter?
+
+
+[01/17/2024 21:34] olanre_waju
+but a PayOrder has no Consideration required
+
+
+[01/17/2024 21:35] alec1017
+specified by user
+
+
+[01/17/2024 21:35] alec1017
+for a pay order, the renter doesnt have to pay anything, they are the ones that are paid by the lender
+
+
+[01/17/2024 21:36] olanre_waju
+oh, ok.
+
+
+[01/17/2024 21:36] irving6969
+can u direct me to those seaport  code implementation , thanks in advance
+
+{Reactions}
+👍 
+
+[01/17/2024 21:37] alec1017
+there is also a counter for the offerer that increments each time you have an order fulfilled
+
+{Reactions}
+thankyou 
+
+[01/17/2024 21:37] alec1017
+and that is added to the order before it is hashed, i believe
+
+
+[01/17/2024 21:38] alec1017
+https://docs.opensea.io/reference/seaport-overview#order
+
+{Reactions}
+10_10 chefskiss 
+
+[01/17/2024 23:59] audityourcontracts
+Is there any logical range for fees? The website states 0% to promote adoption but would it settle between 0 and 5% as a reasonable range?
+
+
+[01/18/2024 02:49] irving6969
+what is seaport role?
+
+
+[01/18/2024 05:15] alec1017
+There hasnt been much internal discussion on what exactly the fee will be set to, but for the purpose of this audit, assuming between 0% and 5% is reasonable
+
+{Reactions}
+🙏 
+
+[01/18/2024 05:16] alec1017
+seaport is the marketplace protocol we use as a vehicle to facilitate asset rentals
+
+
+[01/18/2024 05:59] 0xshaheen
+it can be zero as well? (hooks)
+
+
+[01/18/2024 06:16] 0xabhay.
+yes
+
+{Reactions}
+👍 
+
+[01/18/2024 07:17] 0xabhay.
+can user use native token for renting ?
+
+
+[01/18/2024 07:29] 0x3b
+nope, only ERC20s
+
+{Reactions}
+👍 (2) 
+
+[01/18/2024 09:04] irving6969
+what are hook's target contract?
+
+
+[01/18/2024 09:12] zdravkohr
+The address of the contract that implements the hook's logic
+
+
+[01/18/2024 09:34] 0xceletia
+why INIT() function left empty in Kernel and modules also ?
+
+
+[01/18/2024 09:44] blckhv
+
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/Screenshot_2024-01-18_at_11.44.09-B9ABB.png
+
+{Reactions}
+🐐 
+
+[01/18/2024 10:05] 0xdice91
+Will the stop policy be enabled as a whitelisted module?
+
+
+[01/18/2024 10:14] ev_om
+@0xdice91
+
+{Reactions}
+💜 
+
+[01/18/2024 10:24] 0xdice91
+Thanks🤝
+
+
+[01/18/2024 10:37] j4x_98
+Will the contracts be deployed on multiple chains or only ethereum?
+
+
+[01/18/2024 10:38] ev_om
+https://github.com/code-423n4/2024-01-renft?tab=readme-ov-file#deployed-blockchains
+
+
+[01/18/2024 10:38] j4x_98
+Thanks, missed that part haha
+
+
+[01/18/2024 11:27] 0xceletia
+im done with this one
+
+
+[01/18/2024 11:28] 0xceletia
+good luck everyone
+
+{Reactions}
+🍀 (9) 🙏 (4) 
+
+[01/18/2024 12:31] borongod
+Could user create a rental without using Renft`s frontend?
+
+
+[01/18/2024 13:39] yashar0x
+No
+
+
+[01/18/2024 13:57] 0xjcn
+The only requirement is that the fulfiller must obtain a valid signature via the front-end when fulfilling a rental order
+
+
+[01/18/2024 14:39] trachev
+@Alec1017  The rentduration is decided by the lender, right?
+
+
+[01/18/2024 14:41] alec1017
+correct
+
+
+[01/18/2024 14:48] 0xjcn
+Is anyone else getting an error when trying to submit a finding for this contest?
+
+
+[01/18/2024 14:49] yashar0x
+Just submitted a finding and didn't face any errors
+
+{Reactions}
+👍 (2) 
+
+[01/18/2024 15:15] anjali_t
+which contracts can be accessed thru frontend?is PaymentEscrow accessible?
+
+
+[01/18/2024 15:16] blckhv
+policies
+
+{Reactions}
+👍 (2) 
+
+[01/18/2024 15:17] yashar0x
+It's only accessible to Admin.sol for administration functions
+Create.sol for increasing the deposit
+And to Stop.sol to settle the payments
+
+{Reactions}
+👍 (2) 
+
+[01/18/2024 19:33] audityourcontracts
+🙏 @Alec1017 and team for answering all of our questions. Much appreciated.
+
+
+[01/18/2024 19:33] alec1017
+thanks for taking the time to audit!
+
+{Reactions}
+👍 
+
+[01/18/2024 19:46] kaden3328
+yeah thanks team, was cool to explore the effects of this novel, composable design
+
+{Reactions}
+👍 (2) 
+
+[01/18/2024 20:01] 0xjuancito
+Nice project. Always good to see people innovating in the space ✌️
+
+
+[01/18/2024 20:02] C4
+**🚨 AUDIT ALERT**
+
+@🐺wardens The **reNFT** audit is now closed! Huge thanks to everyone who participated 🔍, whether you submitted a finding or not.
+
+What's next: The sponsor team and judge will review the findings over the next couple of weeks. Keep an eye on #📢announcements for regular updates on how the audit is progressing through awarding 🤑🏆, judging 🧑‍⚖️ and reporting 📜. Feel free to ping a Contest-Admin if you have questions along the way!
+
+
+[01/18/2024 20:02] irving6969
+I learned a lot from this project.Thanks @Alec1017
+
+
+[01/18/2024 20:05] alec1017
+Hoping this audit was an exciting one for you all, and thank you for participating in helping make our protocol as secure as it can be!
+
+{Reactions}
+❤️ (29) 
+
+[01/18/2024 21:15] yashar0x
+Congrats to all the Wardens and thanks to the team for this opportunity 🫡
+
+{Reactions}
+❤️ 
+
+[01/19/2024 00:14] beepidibop
+This one definitely was a fun read, felt a bit different from the other audits
+
+
+[01/19/2024 00:42] haxatron1
+How many subs for this one
+
+
+[01/19/2024 00:42] haxatron1
+If its ok to ask
+
+
+[01/19/2024 00:55] kaveyjoe
+626 Submissions
+
+{Reactions}
+🙏🏻 (2) 
+
+[01/19/2024 01:00] nazariyv
+how was it different? 🙂 curious
+
+
+[01/19/2024 01:02] beepidibop
+felt a bit more like a CTF to me for some reason.
+
+See a goal, get to the goal
+
+{Reactions}
+Fire1 (2) 
+
+[01/19/2024 02:46] anjali_t
+Same but couldn't get my goal
+
+
+[01/19/2024 02:50] anjali_t
+will wait for the report
+
+
+[01/27/2024 01:35] tamayonft
+damn it this project have been review so quicly
+
+
+[01/27/2024 01:35] tamayonft
+the best for everyone
+
+
+[01/27/2024 06:35] vielite
+results when?
+
+
+[01/27/2024 17:54] kriko.eth
+what do you mean? 🙂
+
+
+[01/27/2024 18:17] benrai
+Submitted issues are sorted and close fast. So hopefully there will be the escalation phase soon 😊
+
+{Reactions}
+💛 
+
+[01/27/2024 18:21] kriko.eth
+what can I understand under “escalation period”? 😃 sorry this was my first real audit and I think I havent seen this term in the docs 😃
+
+
+[01/27/2024 18:34] 0xhelium
+It's called PJQQ here, it's a 48h window where you prove judge wrong with facts if you deem that he judged your issues bad .
+For this you need the backstage role
+
+{Reactions}
+💛 (3) 
+
+[01/27/2024 18:34] kriko.eth
+thank you)
+
+
+[01/28/2024 03:00] 0xding99ya
+Anyone know how can I view my submissions in the backstage repo? I tried to search my username in that repo as usual but none of my submitted issues display
+
+
+[01/28/2024 07:01] 0x11singh99
+Go in findings repo then code in the side of issues then go into data folder  search your name
+
+
+[01/28/2024 07:02] 0x11singh99
+Your name should be above
+
+
+[01/28/2024 07:59] j4x_98
+Hey, backstage wardens are not allowed to disclose any of that. Also afaik you are not allowed to disclose your finding publicly before the report is released 😬
+
+
+[01/28/2024 07:59] holydevoti0n
+Hi, I’m sorry I didn’t know that. I’m re-reading the docs again. Thank you for the clarification.
+
+
+[01/28/2024 08:01] j4x_98
+No problem 😊
+
+{Reactions}
+code4rena (2) 
+
+[01/30/2024 02:18] haxatron1
+Dang the wait for this one is killing me XD
+
+{Reactions}
+4739_Skeletor 
+
+[01/30/2024 04:12] 0x11singh99
+Please delete this it is violiting c4 guideline discussing issues publicly before report publishing.
+
+{Reactions}
+thankyou 
+
+[01/30/2024 04:13] 0x11singh99
+In qa phase you can ask there
+
+
+[01/30/2024 05:18] 0xding99ya
+Sorry about that, just deleted it
+
+{Reactions}
+👍 empathy 
+
+[01/30/2024 13:15] sivanesh_808
+When result will come ????
+
+{Reactions}
+👀 (9) 
+
+[01/31/2024 04:40] alix40
+I would recommend checking https://www.dailywarden.com/ from @Alex The Entreprenerd , the status of the audit is always there. (Renft is in escalation rn) so the results should be shared soon.
+
+{Embed}
+https://www.dailywarden.com/
+Daily Warden - Active and upcoming contests sent to you daily
+13 Active and Upcoming Contests
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/d9zjlrJR-29B78.png
+
+{Reactions}
+👍🏼 (7) 👆 (2) 💛 (3) 👍 (4) 
+
+[02/03/2024 12:01] 7a4raf
+👀
+
+{Reactions}
+C4Keycap (14) ❤️ 
+
+[02/04/2024 11:57] sivanesh_808
+:psyduck:
+
+{Reactions}
+☀️ (7) 
+
+[02/04/2024 15:51] j4x_98
+Prob tomorrow, I don't think rewards get distributed on a Sunday 😅
+
+{Reactions}
+👍 
+
+[02/04/2024 18:03] haxatron1
+Hope for the best 😁
+
+
+[02/04/2024 20:02] benrai
+Prepare for the worst 😉
+
+{Reactions}
+🤣 (11) 😢 (5) 10_10 (4) 
+
+[02/05/2024 16:13] holydevoti0n
+
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/narcos_203_00873r1_wide-775f1c1b8a3fe57cb1-A06DE.png
+
+{Reactions}
+👀 (9) ethereumcolor 
+
+[02/05/2024 17:27] haxatron1
+
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/image0-5FB40.gif
+
+
+[02/05/2024 20:31] sivanesh_808
+
+
+{Attachments}
+Code4rena - ARCHIVE-Q1-2024 - renft-jan8 [1192185435779256391].txt_Files/image0-1C2EC.gif
+
+
+[02/06/2024 09:00] yashar0x
+ven?
+
+
+[02/06/2024 09:03] kriko.eth
+why so impatient guys you didnt win anything either way 🤣 🤣
+
+{Reactions}
+😭 (2) 🇼 🇹 🇫 
+
+[02/06/2024 09:10] kriko.eth
+its a joke, i dont know the results guys 😃
+
+
+[02/06/2024 09:37] xyzbtchunt
+Any update?
+
+
+[02/06/2024 09:43] j4x_98
+Escalations are already finished (you can look at dailywarden if you don't have backstage). It usually takes 1-2 working days afterwards until they announce the results. Posting here will probably not make that process faster 😅
+
+{Reactions}
+💛 
+
+[02/06/2024 11:47] _paperparachute
+🤑 🎉  Awards for **reNFT**:
+
+$4,493.01 USDC » @sin1st3r__ 
+$4,065.96 USDC » @juancito 
+$3,730.93 USDC » @EV_om 
+$3,124.22 USDC » @said 
+$2,733.70 USDC » @hash 
+$2,718.28 USDC » @0xDING99YA 
+$2,601.84 USDC » DeFiHackLabs (@SunSec, @ret2basic.eth, @iceBear, @xuwinnie) 
+$1,873.13 USDC » @Beepidibop 
+$1,706.97 USDC » @fnanni 
+$1,514.22 USDC » @AkshaySrivastav 
+$1,105.96 USDC » @0xladboy | Sparkware 
+$1,084.24 USDC » @oakcobalt 
+$1,050.34 USDC » CipherSleuths (@Viraz, @Udsen)
+$1,011.89 USDC » BARW (@BenRai, @albertwhite) 
+$962.50 USDC » SBSecurity (@Blckhv, @Slavcheww)  
+$875.96 USDC » @KupiaSec 
+$671.18 USDC » @0xA5DF 
+$571.49 USDC » @SAQ 
+$541.72 USDC » @serial-coder 
+$496.27 USDC » 0xAlix2 (@ali_shehab, @a_kalout) 
+$470.64 USDC » @evmboi32 
+$467.84 USDC » @m4ttm 
+$467.84 USDC » @piyushshukla599 
+$458.49 USDC » @rbserver 
+$392.26 USDC » @trachev 
+$392.11 USDC » @0xAnah 
+$391.82 USDC » @Kaden 
+$350.82 USDC » @Fouzantanveer 
+$331.02 USDC » @haxatron 
+$327.80 USDC » zzzitron 
+$309.97 USDC » @plasmablocks 
+$301.62 USDC » @slvDev 
+$269.86 USDC » @0xepley 
+$269.86 USDC » @Albahaca 
+$269.86 USDC » @hunter_w3b 
+$269.86 USDC » @kaveyjoe 
+$269.86 USDC » @john80 
+$244.32 USDC » @hals 
+$230.09 USDC » @0xabhay 
+$223.94 USDC » J4X 
+$223.77 USDC » @mussucal 
+$150.72 USDC » @ZdravkoHr 
+$137.76 USDC » @ZanyBonzy 
+$103.81 USDC » @jasonxiale 
+$95.59 USDC » @marqymarq10 
+$88.09 USDC » @0xR360 
+$88.09 USDC » @Lirios 
+$88.09 USDC » @a3yip6 
+$88.09 USDC » @Alix40 
+$88.09 USDC » @israeladelaja 
+$87.86 USDC » @JCN 
+$79.38 USDC » @0xpiken 
+$71.91 USDC » @Jorgect 
+$48.03 USDC » @peter 
+$47.82 USDC » @peanuts 
+$45.31 USDC » @Kalyan-Singh 
+$45.31 USDC » @OMEN 
+$45.31 USDC » @Topmark 
+$45.31 USDC » bareli 
+$42.44 USDC » @0x11singh99 
+$42.44 USDC » 0xhex 
+$42.44 USDC » 0xta 
+$42.44 USDC » @mgf15 
+$42.44 USDC » shamsulhaq123 
+$42.44 USDC » @sivanesh_808 
+$39.87 USDC » @krikolkk 
+$32.52 USDC » @stackachu 
+$32.52 USDC » @catellatech 
+$32.52 USDC » clara 
+$32.52 USDC » @ICP 
+$32.52 USDC » @yongskiws 
+$30.33 USDC » @ravikiranweb3 
+$27.79 USDC » rokinot 
+$27.29 USDC » Qkite (@deth, @0x3b) 
+$25.02 USDC » 0xc695 
+$25.02 USDC » @hsp 
+$25.02 USDC » @cccz 
+$25.02 USDC » @lanrebayode77 
+$22.54 USDC » @rvierdiiev 
+$15.95 USDC » @zach 
+$15.75 USDC » BI_security (@ilchovski, @b0g0) 
+$14.38 USDC » @NentoR 
+$14.38 USDC » @Tendency 
+$14.38 USDC » pkqs90 
+$12.58 USDC » 0xmystery 
+$12.58 USDC » @7ashraf 
+$12.58 USDC » @edger 
+$12.58 USDC » @invitedtea 
+$12.58 USDC » @petro_1912 
+$12.58 USDC » @souilos 
+$11.20 USDC » @LokiThe5th 
+$10.69 USDC » @Krace 
+$10.42 USDC » @auditism
+
+{Reactions}
+🔥 (6) 
+
+[02/06/2024 11:47] _paperparachute
+$8.62 USDC » Coverage (0xrafaelnicolau, @zegarcao) 
+$8.62 USDC » @anshujalan 
+$8.62 USDC » @roleengineer 
+$8.62 USDC » @yashar 
+$5.79 USDC » @ABAIKUNANBAEV 
+$5.79 USDC » Ward ( @Natzuu, @0xpessimist) 
+$4.78 USDC » @0xdice91 
+$4.78 USDC » @imare 
+$3.99 USDC » @audinarey 
+$3.99 USDC » @CodeCipher 
+$3.99 USDC » @DanielArmstrong 
+$2.72 USDC » @0xHelium 
+$2.72 USDC » @albertwhite 
+$2.72 USDC » @holydevoti0n 
+$1.80 USDC » @0xPsuedoPandit 
+$1.80 USDC » @Hajime 
+$1.80 USDC » @KingNFT 
+$1.80 USDC » SpicyMeatball 
+$1.80 USDC » @Boringslav 
+$1.80 USDC » @deepplus 
+$1.80 USDC » @zaevlad 
+$1.80 USDC » @zzebra83
+
+🏁 Findings summary
+--------------------------------------—
+
+High risk findings: 7 unique (61 total)
+Med risk findings: 16 unique (179 total)
+Gas reports: 9 (Best: 0xAnah)
+QA reports: 28 (Best: 0xA5DF)
+Advanced analysis reports: 16 (Best: fouzantanveer)
+
+Awards will be distributed on Polygon within the next week. Congratulations all!  💸 💸 💸
+
+*Note: If you participated in this audit and don’t see your name on this list, please wait until the report is published and the findings repo is made public to check on your submissions.*
+
+{Reactions}
+🔥 (6) 
+
+[02/06/2024 12:00] 0xanah
+Congrats everyone
+
+{Reactions}
+🫡 (3) 
+
+[02/06/2024 12:05] j4x_98
+GG guys :hi5:
+
+{Reactions}
+hi5 (2) 
+
+[02/06/2024 12:11] blckhv
+Congrats guys
+
+
+[02/06/2024 12:12] kriko.eth
+when will the issues be public? 😃
+
+
+[02/06/2024 12:24] haxatron1
+Dang was not expecting that many issues....
+
+
+[02/06/2024 12:25] haxatron1
+Even with 2H/2M/1QA-B still didn't earn much 😓
+
+
+[02/06/2024 12:25] haxatron1
+Congrats to everyone, would love to discuss with someone once i get backstage
+
+
+[02/06/2024 12:26] j4x_98
+It was just a lot of issues, and some of them were highly duplicated (as you can see by the numbers)
+
+{Reactions}
+👍 
+
+[02/06/2024 12:26] j4x_98
+I got 6HM and less than 300 bucks haha so also wasted a week 😅
+
+{Reactions}
+🫂 (4) 
+
+[02/06/2024 12:26] haxatron1
+Looks like competition is rough out here
+
+
+[02/06/2024 12:27] haxatron1
+Also thought my issues were creative but guess not 😕
+
+
+[02/06/2024 12:35] 0xabhay.
+I'm pleased with what happened. I only worked on it for two days because I had an exam. But I still got two medium findings.  and congrats to everyone! Let's celebrate together!" although it was my first competition.
+
+{Reactions}
+🫡 (2) 🔥 
+
+[02/06/2024 12:35] visualbits
+@EV_om
+You're doing really well, just keep it up like this 👏
+
+{Reactions}
+🫡 (3) ❤️ (3) 
+
+[02/06/2024 12:59] 0xjuancito
+2nd place. Nice! 🏆
+
+{Reactions}
+🔥 (9) 
+
+[02/06/2024 13:03] 0xnevi
+I see so many familiar faces doing well here, congrats wardens!
+
+{Reactions}
+❤️ (4) 
+
+[02/06/2024 13:03] tamayonft
+Congrats @juancito
+
+{Reactions}
+❤️ (2) 
+
+[02/06/2024 13:04] mgf15
+Congrats 🎉 everyone
+
+
+[02/06/2024 13:10] __melonwater
+Congrats everyone!
+
+{Reactions}
+🎉 (6) 
+
+[02/06/2024 13:10] 7a4raf
+Not a single second wasted bro, you definitely learned something new.
+Also 6hm is freaking alot you are killing it.
+Keep going more audits are coming and congratulations.👌❤️❤️
+
+{Reactions}
+❤️ (7) 
+
+[02/06/2024 13:11] 7a4raf
+Congratssss everyone one and as always thanks to the c4 team👌❤️
+
+{Reactions}
+🫡 (2) 
+
+[02/06/2024 13:12] j4x_98
+Thanks man ❤️
+
+
+[02/06/2024 13:14] ladboy233
+I found SBSecurity is a good name :4739_Skeletor:
+
+{Reactions}
+❤️ (6) 🙂 (3) 💯 (2) gummy_wink (2) goose (3) 
+
+[02/06/2024 13:17] haxatron1
+If anyone who doesnt have backstage, but still want to see what issues you missed, you can go through the code diff for the mitigations https://github.com/re-nft/smart-contracts. Just click the branch icon
+
+{Reactions}
+👍 
+
+[02/06/2024 13:17] 0xanah
+The learning experience is never wasted bro keep at it.
+
+{Reactions}
+❤️ 
+
+[02/06/2024 13:19] udsen_
+Congrats everyone !!!
+
+
+[02/06/2024 13:22] 0xjuancito
+gg @EV_om and @hash, you're doing great on every contest
+
+{Reactions}
+❤️ (10) 
+
+[02/06/2024 13:49] zdravkohr
+Has the mitigation review been already conducted?
+
+
+[02/06/2024 13:50] haxatron1
+No but you can see the mitigations by inspecting the code
+
+
+[02/06/2024 13:50] haxatron1
+The repo is public anyway
+
+
+[02/06/2024 14:01] ev_om
+Thanks @visualbits! Doing my best
+
+{Reactions}
+❤️ (2) 
+
+[02/06/2024 14:01] ev_om
+gg to you too, it's an honor to share the top spots with you chads!
+
+{Reactions}
+🏆 (2) ❤️ 
+
+[02/06/2024 14:01] ev_om
+Congrats everyone 🎉
+
+
+[02/06/2024 15:45] viraz4331
+Congratulations everyone 🫡
+
+{Reactions}
+🫡 (3) 
+
+[02/06/2024 16:15] catellatech
+Veryy congrats @juancito YAYYYYY 👏🏽
+
+{Reactions}
+🙌 (2) 
+
+[02/06/2024 16:22] 0xjuancito
+Thanks! 🙌
+
+
+[02/06/2024 21:38] tumelo_crypto
+Does the 61 highs and 197 mediums include duplicates?
+
+{Reactions}
+👍 
+
+[02/06/2024 22:18] beepidibop
+7 unique highs, 61 high reports total, the 61 includes duplicates
+
+
+[02/06/2024 22:19] tumelo_crypto
+Thanks, I’ve always wondered whether these large numbers were different bugs😅
+
+
+[02/07/2024 10:39] anjali_t
+generally how much time it takes after rewards for report??
+
+
+[02/07/2024 11:08] unclejeff4407
+could be a month or two
+
+
+[02/07/2024 11:08] unclejeff4407
+maybe more depending on the project contest staff
+
+{Reactions}
+👍 
+
+[02/07/2024 17:25] ladboy233
+reward distribution?
+
+
+[02/12/2024 15:00] petro_1912
+Awards has been distributed or not?
+
+
+[02/12/2024 15:24] thebrittfactor
+Yes! https://discord.com/channels/810916927919620096/810929015509483554/1205209935890088017
+
+
+[02/29/2024 18:22] viraz4331
+when will the audit report be published ?
+
+
+[02/29/2024 18:27] visualbits
+Why are you waiting for the report while you have a backstage role?
+
+
+[02/29/2024 18:43] viraz4331
+I need to publish and share my valid findings from the contest hence
+
+{Reactions}
+👍 (2) 
+
+[03/09/2024 10:51] viraz4331
+@thebrittfactor | C4 when will the report be published
+
+
+[03/11/2024 14:20] thebrittfactor
+We're still finalizing the mitigation review portion. Those results will be pulled into the report before we publish. I'd say we're still a few weeks out.
+
+
+[03/22/2024 21:07] itsmetechjay
+ℹ️ This channel is pending archive.   As a result, any private threads will be permanently deleted on Friday, 29 March 2024. Please make sure to grab anything you might need before then.
+
+
+[03/28/2024 21:23] itsmetechjay
+ℹ️ Reminder: this channel will be deleted in 24 hours.
+
+
+==============================================================
+Exported 483 message(s)
+==============================================================

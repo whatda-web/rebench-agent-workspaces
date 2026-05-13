@@ -1,0 +1,127 @@
+==============================================================
+Guild: Code4rena
+Channel: ARCHIVE-PUBLIC / sequence-oct
+==============================================================
+
+[10/03/2025 18:18] kartoonjoy
+👋 Hello and welcome to the $73,000 in USDC **Sequence** audit channel!
+
+📆 Audit opens 10/07/2025 20:00 (20:00 UTC) and runs through 10/22/2025 20:00 (20:00 UTC) (15 days).
+
+**❗A coded, runnable PoC is required for all High/Medium submissions to this audit.**
+- The audit repo includes a basic PoC template to run the test suite.
+- PoCs **must** use the test suite provided in the audit repo.
+- Your submission will be marked as `Insufficient` if the POC is not runnable and working with the provided test suite.
+- Exception: PoC is optional (though recommended) for wardens with signal ≥ 0.68
+
+We'll be posting relevant links, documentation, etc. here, so if you intend to participate in this audit, consider enabling notifications for this channel. 🐺 ⏰
+
+Join the audit: <https://code4rena.com/audits/2025-10-sequence>
+
+{Reactions}
+c4ship (18) 
+
+[10/07/2025 20:00] C4
+🔎 **Got audit-related questions? Here's your roadmap** 
+
+Find the information you need efficiently:
+
+1. Step 1: **Review project documentation** in the audit repo. [Join the audit](<https://code4rena.com/audits/2025-10-sequence>) for access.
+2. Step 2: Use **🤖 Docs Wolf,** C4's documentation bot assistant. Open a private thread, tag `@Docs Wolf`, and ask your question. The bot will make its best attempt to answer based on the codebase and documentation, and link you to relevant resources.
+3. Step 3: If you still need clarification after reviewing the docs, feel free to **ask the Sequence team** directly. From [the audit page](<https://code4rena.com/audits/2025-10-sequence>), join the audit and select the `Q & A` tab.
+
+To ensure sponsors can focus their time on questions that truly need their expertise, please: 
+
+- Reference what you've already checked in the docs
+- Be specific about what you need clarified
+- Use thread replies to keep discussions organized
+
+Good hunting!
+
+
+[10/07/2025 20:04] kartoonjoy
+ℹ️ Please note the following:
+
+* The automated findings expected to be ready in about 48 hrs.
+* The Docs Wolf is available 
+
+Thank you!
+
+{Reactions}
+c4ship 😻 
+
+[10/09/2025 15:55] cloudellie
+GM Wardens - the audit repo now includes a list of findings identified by [V12](https://v12.zellic.io/), [Zellic](https://zellic.io)'s in-house AI auditing tool. 
+
+[All issues found by V12](https://github.com/code-423n4/2025-10-sequence?tab=readme-ov-file#v12-findings) will be judged as out of scope and ineligible for awards.
+
+{Reactions}
+❔ 🫡 (2) ✅ (5) 👎 hi5 
+
+[10/22/2025 20:02] C4
+**🚨 AUDIT ALERT**
+
+@🐺Wardens The **Sequence** audit is now closed! Huge thanks to everyone who participated 🔍, whether you submitted a finding or not.
+
+What's next: The sponsor team and judge will review the findings over the next couple of weeks. Progress through the judging, awarding, and reporting phases can be tracked via [the audit page](<https://code4rena.com/audits/2025-10-sequence>).
+
+{Reactions}
+👍 (9) 🔥 (6) 
+
+[11/11/2025 20:51] thebrittfactor
+🤑 🎉  Awards for **Sequence**:
+
+$28,413.09 USDC » @montecristo
+$27,086.77 USDC » @hgrano
+$6,110.03 USDC » @pfapostol
+$2,109.39 USDC » @Agontuk
+$1,622.61 USDC » @0xnija
+$1,131.92 USDC » @i-am-zcai
+$884.21 USDC » @codecs
+$589.47 USDC » @evta
+$490.69 USDC » @axelot
+$490.69 USDC » @Jackson
+$490.69 USDC » @escblo
+$52.77 USDC » @Hurricane
+$40.59 USDC » @Audittens
+$40.59 USDC » @ixam475
+$40.59 USDC » ELITE- (@0xHarryBarz and @0xpetern)
+$40.59 USDC » @JohnWeb3
+$40.59 USDC » @HalfbloodPrince
+$40.59 USDC » @Ziusz
+$40.59 USDC » @Vivek
+$40.59 USDC » @hassan - www.bughunter.live
+$40.59 USDC » @ghost
+$40.59 USDC » @K42 Ψ
+$40.59 USDC » @ValarIsLife
+$40.59 USDC » @L E G E N D
+$40.59 USDC » @ChainSentry
+
+🏁 Findings summary
+--------------------------------------
+2 High risk findings
+4 Med risk findings
+1187 wardens participated
+
+Top Hunter: montecristo and hgrano
+Top Gatherer: montecristo and hgrano
+Top QA report: montecristo
+
+Awards will be distributed on Ethereum within the next week. Congratulations all!  💸 💸 💸
+
+⚠️ Awardees, be sure to [complete your tax reporting info](https://docs.code4rena.com/awarding/incentive-model-and-awards/awarding-process#tax-information-for-code4rena-contributors-wardens-judges-etc) if you haven't already. This must be completed within 30 days (i.e. before Thursday, 11 December 2025) to receive your award distribution for this audit.
+
+{Reactions}
+🔥 (11) 👏 (3) 😩 
+
+[01/09/2026 01:00] C4
+ℹ️ This channel is pending archive.   As a result, any private threads will be permanently deleted 01/17/2026 00:55. Please make sure to grab anything you might need before then.
+
+
+[01/15/2026 18:00] C4
+ℹ️ Reminder: this channel will be deleted after 24 hours.
+
+
+==============================================================
+Exported 8 message(s)
+==============================================================
